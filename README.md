@@ -2,7 +2,7 @@
 
 把 OpenWrt / ImmortalWrt（或任意同类 x86-64）固件镜像封装成可启动的 **Debian Live 安装器 ISO**。Composite GitHub Action，别的项目在 workflow 里一行 `uses` 即可引用。
 
-封装链路：固件 `*.img.gz` → 解压合成 Debian Live chroot → 打 squashfs → GRUB/syslinux 双引导 → 输出安装器 ISO。ISO 启动后进 Live 命令行，输入 `ddd` 选盘写入固件。
+封装链路：固件 `*.img.gz` → 解压合成 Debian Live chroot → 打 squashfs → GRUB/syslinux 双引导 → 输出安装器 ISO。ISO 启动后进 Live 命令行，输入 `ddd` 即全自动：自动识别可写物理硬盘（单块直选、多块取容量最大），跳过手选盘与确认，直接写入固件镜像。
 
 ## 前置要求
 
@@ -67,7 +67,7 @@ jobs:
 │   ├── grub-standalone.cfg
 │   └── custom/
 │       ├── build.sh                 # 容器内合成 ISO 主流程（读环境变量参数化）
-│       ├── ddd                      # Live 内选盘写入固件的命令
+│       ├── ddd                      # Live 内全自动识别目标盘并写入固件（免手选/免确认）
 │       ├── grub.cfg
 │       └── isolinux.cfg
 └── LICENSE
