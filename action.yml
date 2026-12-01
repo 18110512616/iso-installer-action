@@ -43,10 +43,18 @@ runs:
         MENU_TITLE: ${{ inputs.menu_title }}
       run: bash "${{ github.action_path }}/autobuild/autobuild.sh" "${{ inputs.firmware_img }}"
 
+    - name: Copy ISO to workspace
+      shell: bash
+      run: |
+        set -e
+        mkdir -p "$GITHUB_WORKSPACE"
+        cp "${{ github.action_path }}/output/${{ inputs.iso_name }}" "$GITHUB_WORKSPACE/${{ inputs.iso_name }}"
+        ls -lh "$GITHUB_WORKSPACE/${{ inputs.iso_name }}"
+
     - name: Upload ISO artifact
       if: inputs.upload_artifact == 'true'
       uses: actions/upload-artifact@v4
       with:
         name: installer-iso
-        path: ${{ github.action_path }}/output/${{ inputs.iso_name }}
+        path: ${{ github.workspace }}/${{ inputs.iso_name }}
         if-no-files-found: error
