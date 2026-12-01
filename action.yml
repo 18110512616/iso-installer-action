@@ -1,0 +1,52 @@
+name: "iso-installer-action"
+description: "把 OpenWrt / ImmortalWrt x86-64 固件镜像（*.img.gz 等）封装成可启动的 Debian Live 安装器 ISO。"
+branding:
+  icon: "disc"
+  color: "orange"
+
+inputs:
+  firmware_img:
+    description: "固件镜像路径（相对仓库工作区或绝对路径），支持 .img.gz / .img / .zip / .img.xz。"
+    required: true
+  iso_name:
+    description: "输出 ISO 文件名。"
+    required: false
+    default: "custom-installer-x86_64.iso"
+  volume_id:
+    description: "ISO 卷标 / 根分区标记文件名。"
+    required: false
+    default: "DEBIAN_CUSTOM"
+  menu_title:
+    description: "启动菜单标题（GRUB / syslinux）。"
+    required: false
+    default: "Custom OpenWrt Installer"
+  upload_artifact:
+    description: "是否把生成的 ISO 上传为 Actions artifact（installer-iso）。"
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Prepare installer scripts
+      shell: bash
+      run: |
+        chmod +x "${{ github.action_path }}/autobuild/autobuild.sh"
+        chmod +x "${{ github.action_path }}/supportFiles/custom/build.sh"
+        chmod +x "${{ github.action_path }}/supportFiles/custom/ddd"
+
+    - name: Build installer ISO
+      shell: bash
+      env:
+        ISO_NAME: ${{ inputs.iso_name }}
+        VOLUME_ID: ${{ inputs.volume_id }}
+        MENU_TITLE: ${{ inputs.menu_title }}
+      run: bash "${{ github.action_path }}/autobuild/autobuild.sh" "${{ inputs.firmware_img }}"
+
+    - name: Upload ISO artifact
+      if: inputs.upload_artifact == 'true'
+      uses: actions/upload-artifact@v4
+      with:
+        name: installer-iso
+        path: ${{ github.action_path }}/output/${{ inputs.iso_name }}
+        if-no-files-found: error
