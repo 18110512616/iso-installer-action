@@ -37,7 +37,7 @@ jobs:
       # 这里省略：编译固件 或 下载现成 *.img.gz 到工作区
 
       - name: 封装安装器 ISO
-        uses: 320069093/iso-installer-action@v1
+        uses: 18110512616/iso-installer-action@v1
         with:
           firmware_img: ./openwrt-x86-64-generic-squashfs-combined-efi.img.gz
           iso_name: my-installer-x86_64.iso
